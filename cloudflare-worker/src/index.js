@@ -18,7 +18,7 @@ export default {async fetch(req,env){
  if(u.pathname==="/api/health"&&req.method==="GET")return json({app:"HERY AI VIDEO GENERATOR",status:"online",emailLogin:!!env.FIREBASE_API_KEY});
  if(u.pathname==="/api/auth/me"&&req.method==="GET"){
    const user=await userFromRequest(req,env);
-   return user?json({authenticated:true,user}):json({error:"Login diperlukan. Verifikasi email terlebih dahulu."},401);
+   return user?json({authenticated:true,user}):json({error:"Sesi tidak valid atau email belum diverifikasi. Periksa email verifikasi lalu masuk kembali."},401);
  }
  if(u.pathname==="/api/jobs"&&req.method==="POST"){
    const user=await userFromRequest(req,env);if(!user)return json({error:"Login dengan email terverifikasi diperlukan."},401);
