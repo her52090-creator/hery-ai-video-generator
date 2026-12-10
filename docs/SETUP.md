@@ -1,23 +1,30 @@
 # Setup awal
 
-## Prasyarat
-- Akun Cloudflare dengan Worker, KV, dan R2.
-- Google Colab dengan runtime GPU jika tersedia.
-- Node.js dan Wrangler untuk deploy Worker.
+## Firebase email authentication
+1. Buat project baru di Firebase Console: https://console.firebase.google.com/ (atau pilih project khusus aplikasi ini).
+2. Tambahkan Web App pada project Firebase dan salin **Web API Key**.
+3. Authentication → Sign-in method → aktifkan **Email/Password**.
+4. Authentication → Settings → Authorized domains: tambahkan domain website yang akan digunakan.
+5. Pada `website/index.html`, ganti `GANTI_DENGAN_FIREBASE_WEB_API_KEY` dengan Web API Key Firebase. Web API Key bukan password; jangan pernah memasukkan service-account private key ke website.
+6. Aktifkan email verification dan sesuaikan template verifikasi email pada Firebase Authentication → Templates.
+7. Pada Cloudflare Worker, jalankan `npx wrangler secret put FIREBASE_API_KEY` lalu masukkan Web API Key yang sama. Worker memakai Firebase `accounts:lookup` untuk memeriksa token dan status verifikasi email sebelum mengizinkan akses API.
 
 ## Cloudflare
 1. Buat Worker baru bernama `hery-ai-video-bridge`.
 2. Buat KV namespace baru dan R2 bucket baru `hery-ai-video-results`.
 3. Perbarui ID KV pada `wrangler.toml`; jangan gunakan namespace milik aplikasi lama.
 4. Dari folder `cloudflare-worker`, jalankan `npx wrangler secret put COLAB_WORKER_TOKEN` dan masukkan token acak panjang.
-5. Deploy dengan `npx wrangler deploy`.
+5. Jalankan `npx wrangler deploy`.
 6. Atur `PUBLIC_BASE_URL` ke URL Worker sebenarnya.
+7. Pastikan `FIREBASE_API_KEY` sudah terpasang sebagai Worker secret sebelum membuka aplikasi.
 
-## Colab
-Notebook runner akan ditambahkan pada tahap integrasi model. Colab gratis bukan server 24/7; GPU, durasi sesi, dan kuota tidak dijamin.
+## Catatan keamanan
+- Semua endpoint pembuatan dan pembacaan job memerlukan token Firebase valid dan email terverifikasi.
+- Job hanya dapat dibaca oleh akun pembuatnya.
+- Colab memakai token rahasia terpisah. Jangan menaruh token itu di frontend atau GitHub.
+- CORS masih perlu dibatasi ke domain website final sebelum layanan publik.
+- Tambahkan rate limit, batas kuota, kontrol biaya, dan sistem kredit server-side sebelum menerima pengguna umum atau pembayaran.
+- Untuk produksi, siapkan proses pemulihan akun, kebijakan privasi, serta perlindungan spam pendaftaran.
 
-## Peringatan sebelum publik
-Kode saat ini adalah starter/demo, bukan sistem produksi. Endpoint pembuatan job masih belum memiliki login dan rate limit. Jangan menghubungkan pembayaran atau menjual kredit sebelum autentikasi, otorisasi job, ledger kredit server-side, mekanisme refund, dan kontrol biaya selesai diuji. Jangan commit secret ke repository publik.
-
-## Model video
-Pilih model berdasarkan VRAM GPU yang benar-benar tersedia dan lisensinya. Implementasi `generate_video(job)` belum tersedia. Target 1080p/60 detik belum dijamin oleh paket ini.
+## Colab dan model
+Colab gratis bukan server 24/7; GPU dan kuota tidak dijamin. Pipeline model video masih harus dipilih, dipasang, dan diuji. Target 1080p/60 detik belum dijamin.
