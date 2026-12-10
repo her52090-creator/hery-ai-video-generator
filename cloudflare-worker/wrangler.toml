@@ -1,0 +1,15 @@
+name = "hery-ai-video-bridge"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+[[kv_namespaces]]
+binding = "JOBS"
+id = "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
+
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "hery-ai-video-results"
+
+[vars]
+PUBLIC_BASE_URL = "https://REPLACE-WORKER-NAME.workers.dev"
+MAX_UPLOAD_MB = "200"
